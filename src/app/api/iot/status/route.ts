@@ -1,10 +1,33 @@
 export async function GET() {
-  const baseUrl =
-    process.env.NODE_RED_BASE_URL ?? "http://127.0.0.1:1881";
+  const baseUrl = process.env.NODE_RED_BASE_URL;
+  const apiKey = process.env.NODE_RED_API_KEY;
+
+  if (!baseUrl) {
+    return Response.json(
+      {
+        ok: false,
+        error: "NODE_RED_BASE_URL is not configured",
+      },
+      { status: 500 }
+    );
+  }
+
+  if (!apiKey) {
+    return Response.json(
+      {
+        ok: false,
+        error: "NODE_RED_API_KEY is not configured",
+      },
+      { status: 500 }
+    );
+  }
 
   try {
     const res = await fetch(`${baseUrl}/api/iot/status`, {
       cache: "no-store",
+      headers: {
+        "x-api-key": apiKey,
+      },
     });
 
     if (!res.ok) {
